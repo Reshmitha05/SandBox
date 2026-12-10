@@ -155,7 +155,7 @@ onClick('cloud-signout', async () => {
   toast('Signed out. Your data is saved on this device.');
 });
 
-function openAuth(signup = false) {
+export function openAuth(signup = false) {
   const dlg = openModal({
     title: signup ? 'Create your account' : 'Sign in',
     body: `

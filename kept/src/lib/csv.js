@@ -6,6 +6,12 @@ export const csvEscape = v => {
 };
 
 export function toCSV(tracker, entries) {
+  if (tracker.mode === 'habits') {
+    const habits = tracker.habits || [];
+    const dates = [...new Set(entries.map(e => e.date).filter(Boolean))].sort();
+    const rows = dates.map(d => [d, ...habits.map(h => (entries.some(e => e.date === d && e.h === h.id) ? 'yes' : 'no'))]);
+    return [['date', ...habits.map(h => h.name)], ...rows].map(r => r.map(csvEscape).join(',')).join('\r\n');
+  }
   const isTasks = tracker.mode === 'tasks';
   const head = [isTasks ? 'due' : 'date', ...tracker.fields.map(f => f.label), ...(isTasks ? ['done'] : [])];
   const rows = [...entries]

@@ -4,6 +4,16 @@ import * as store from '../data/store.js';
 import { openEntryModal } from './entryForm.js';
 import { openTemplatePicker } from './builder.js';
 
+/** Add something to a tracker: a modal for logs, the inline input for tasks/habits. */
+export function addTo(t) {
+  if (t.mode === 'log') { openEntryModal(t); return; }
+  const sel = t.mode === 'tasks' ? '#task-input' : '#habit-input';
+  const focus = () => { const el = document.querySelector(sel); if (el) el.focus(); return Boolean(el); };
+  if (location.hash === `#/t/${t.id}` && focus()) return;
+  location.hash = `#/t/${t.id}`;
+  setTimeout(focus, 80);
+}
+
 function commands() {
   const { trackers, settings } = store.state.meta;
   const cmds = [{ label: 'Go to Today', hint: 'Dashboard', icon: '🏠', run: () => { location.hash = '#/'; } }];
@@ -11,11 +21,8 @@ function commands() {
     cmds.push({ label: `Go to ${t.name}`, hint: 'Tracker', icon: t.icon, run: () => { location.hash = `#/t/${t.id}`; } });
   }
   for (const t of trackers) {
-    cmds.push({
-      label: t.quick ? `Check in: ${t.name}` : `New ${t.mode === 'tasks' ? 'task' : 'entry'}: ${t.name}`,
-      hint: 'Action', icon: '＋',
-      run: () => (t.quick ? store.toggleCheckIn(t.id) : openEntryModal(t))
-    });
+    const label = t.mode === 'tasks' ? `Add task: ${t.name}` : t.mode === 'habits' ? `Add habit: ${t.name}` : `New entry: ${t.name}`;
+    cmds.push({ label, hint: 'Action', icon: '＋', run: () => addTo(t) });
   }
   cmds.push(
     { label: 'Create a new tracker', hint: 'Action', icon: '✨', run: openTemplatePicker },

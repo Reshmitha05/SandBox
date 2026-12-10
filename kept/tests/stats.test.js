@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activityMap, streaks, goalProgress, heatCells, heatLevel, upcoming, insights, dailyCounts } from '../src/lib/stats.js';
+import { activityMap, streaks, goalProgress, heatCells, heatLevel, upcoming, insights, dailyCounts, habitStats, habitsDoneOn, isStreakTracker } from '../src/lib/stats.js';
 import { addDays, startOfWeek, periodRange, diffDays, relativeDay } from '../src/lib/dates.js';
 import { toCSV, csvEscape } from '../src/lib/csv.js';
 import { generateICSText } from '../src/lib/ics.js';
@@ -170,7 +170,7 @@ test('every template is self-consistent', () => {
       assert.ok(f && f.type === 'number', `${tpl.id}: goal metric must reference a number field`);
     }
     for (const f of t.fields) if (f.type === 'select') assert.ok(f.options?.length, `${tpl.id}: select needs options`);
-    const rows = sampleEntries(tpl, NOW, mulberry32(1));
+    const rows = sampleEntries(tpl, NOW, mulberry32(1), t);
     assert.ok(rows.length > 0, `${tpl.id}: sample data should not be empty`);
     for (const r of rows) assert.ok(r.date <= addDays(NOW, 40), `${tpl.id}: sample date sane`);
   }
@@ -178,7 +178,35 @@ test('every template is self-consistent', () => {
 
 test('sample data is deterministic', () => {
   const tpl = TEMPLATES.find(t => t.id === 'study');
-  const a = JSON.stringify(sampleEntries(tpl, NOW, mulberry32(7)));
-  const b = JSON.stringify(sampleEntries(tpl, NOW, mulberry32(7)));
+  const a = JSON.stringify(sampleEntries(tpl, NOW, mulberry32(7), instantiate(tpl)));
+  const b = JSON.stringify(sampleEntries(tpl, NOW, mulberry32(7), instantiate(tpl)));
   assert.equal(a, b);
+});
+
+test('habits: one tracker, per-habit streaks and per-day ticks', () => {
+  const t = { id: 'h', mode: 'habits', fields: [], habits: [{ id: 'a', name: 'Water' }, { id: 'b', name: 'Read' }] };
+  const rows = [
+    { id: '1', date: NOW, h: 'a', v: {} }, { id: '2', date: addDays(NOW, -1), h: 'a', v: {} },
+    { id: '3', date: addDays(NOW, -1), h: 'b', v: {} }
+  ];
+  const [a, b] = habitStats(t, rows, NOW);
+  assert.equal(a.current, 2);
+  assert.equal(b.current, 1); // read yesterday only: streak still alive
+  assert.equal(b.activeToday, false);
+  assert.deepEqual(habitsDoneOn(t, rows, NOW), ['a']);
+  assert.deepEqual(habitsDoneOn(t, rows, addDays(NOW, -1)), ['a', 'b']);
+});
+
+test('habits CSV has one yes/no column per habit', () => {
+  const t = { id: 'h', name: 'Habits', mode: 'habits', fields: [], habits: [{ id: 'a', name: 'Water' }, { id: 'b', name: 'Read' }] };
+  const csv = toCSV(t, [{ id: '1', date: NOW, h: 'a', v: {} }]);
+  const lines = csv.trim().split(/\r?\n/);
+  assert.equal(lines[0], 'date,Water,Read');
+  assert.match(lines[1], new RegExp(NOW + ',yes,(no)?'));
+});
+
+test('checklists are not scored like streak trackers', () => {
+  assert.equal(isStreakTracker({ mode: 'tasks' }), false);
+  assert.equal(isStreakTracker({ mode: 'habits' }), true);
+  assert.equal(isStreakTracker({ mode: 'log' }), true);
 });

@@ -7,7 +7,7 @@ It runs entirely in your browser with **zero setup and no account**. Cloud sync 
 **▶ Live demo: https://reshmitha05.github.io/SandBox/** — open it and click *Explore with sample data*.
 
 <p align="center">
-  <img src="docs/02-dashboard.png" alt="Kept dashboard with today's check-ins, insights, goals and heatmap" width="860">
+  <img src="docs/02-dashboard.png" alt="Kept dashboard with today's habits, insights, goals and heatmap" width="860">
 </p>
 
 <p align="center">
@@ -23,8 +23,8 @@ Most trackers force you into their idea of what to track. Kept starts from the o
 | | |
 |---|---|
 | **Build your own trackers** | Pick a template or start blank. Seven field types (text, long text, number with unit, choice, 1–5 rating, date, yes/no), reorder them, mark some required. |
-| **Two kinds of tracker** | *Log* (things that happen) and *Tasks* (things due by a date). Tasks feed a “Coming up” list and an `.ics` calendar export. |
-| **One-tap habits** | A “Check in” button on the Today screen. Tap again to undo. |
+| **Three kinds of tracker** | *Log* (custom fields, goals, streaks), *To-do list* (a plain checklist: add a task, optionally set a deadline, tick it off) and *Habits* (one tracker, many habits). Deadlines feed a “Coming up” list and an `.ics` calendar export. |
+| **One tracker, many habits** | List your daily habits once, then just tick each one — from the Today screen or a weekly grid where you can also fill in earlier days. Every habit gets its own streak. |
 | **Streaks that are fair** | A streak stays alive until the end of today if yesterday was logged, so checking in at 9 pm never punishes you. |
 | **Goals** | “300 minutes per week”, “3 workouts per week”, “£200 per month” — daily, weekly or monthly, against counts or the sum of any number field. |
 | **Insights** | Plain-language observations computed on-device: streaks, week-over-week change (like-for-like), your most active weekday, how close you are to a goal, what has gone quiet. No AI service, no data leaves your machine. |
@@ -92,18 +92,20 @@ tests/        node:test suite (streaks, goals, DST edge cases, CSV safety, ICS�
 { "settings": { "theme": "system", "weekStart": 1 },
   "trackers": [{
     "id": "…", "name": "Study sessions", "icon": "📚", "color": "#3b6fd4",
-    "mode": "log",                       // "log" | "tasks"
-    "quick": false,                      // one-tap check-in habit?
+    "mode": "log",                       // "log" | "tasks" | "habits"
+    "habits": [{ "id": "…", "name": "Drink water" }],   // habits mode only
     "fields": [{ "id": "minutes", "label": "Duration", "type": "number", "unit": "min" }],
     "goal": { "target": 300, "per": "week", "metric": "minutes" }   // or "count"
   }] }
 // entries for one tracker
-[{ "id": "…", "date": "2026-12-10", "v": { "minutes": 45 }, "done": false }]
+[{ "id": "…", "date": "2026-12-10", "v": { "minutes": 45 } }]          // log
+[{ "id": "…", "date": "2026-12-31", "v": { "task": "Renew passport" }, "done": false }]   // task (date = optional deadline)
+[{ "id": "…", "date": "2026-12-10", "h": "<habitId>", "v": {} }]           // habit tick
 ```
 
 ## Keyboard shortcuts
 
-`Ctrl/⌘ K` command palette · `N` new entry · `/` search · `G` then `T` go to Today
+`Ctrl/⌘ K` command palette · `N` add (new entry, task or habit) · `/` search · `G` then `T` go to Today
 
 ## Roadmap
 

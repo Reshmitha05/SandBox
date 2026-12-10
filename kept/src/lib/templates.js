@@ -1,21 +1,44 @@
 // Starter templates. Everything here is deliberately generic: the point of the
 // app is that *you* decide what to track, so these are only starting points.
+//
+// Three kinds of tracker (`mode`):
+//   log     - entries with your own fields (study sessions, workouts, spending…)
+//   tasks   - a plain checklist: tick items off, optional deadline
+//   habits  - one tracker holding many habits; tick the ones you did each day
 import { addDays } from './dates.js';
+import { shortId } from './util.js';
 
 export const PALETTE = ['#34806c', '#396dd4', '#bd4f2d', '#8a4fbf', '#c14469', '#0d7d8d', '#926a09', '#6b7280'];
 export const PALETTE_NAMES = ['Green', 'Blue', 'Orange', 'Purple', 'Pink', 'Teal', 'Gold', 'Grey'];
 export const ICONS = ['✅', '📚', '💪', '📖', '🎯', '🌤', '✔️', '🚀', '💸', '🗓', '🧘', '🎵', '🧠', '💧', '🛌', '🎨', '💻', '🌱', '🏃', '🍎', '✍️', '🧹', '🎮', '📝'];
+
+export const TASK_FIELDS = [{ id: 'task', label: 'Task', type: 'text', required: true }];
 
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
 
 export const TEMPLATES = [
   {
-    id: 'habit', name: 'Daily habit', icon: '✅', color: PALETTE[0], quick: true,
-    desc: 'One tap a day. Build a streak.',
-    fields: [{ id: 'note', label: 'Note', type: 'text' }],
-    goal: { target: 5, per: 'week', metric: 'count' },
-    sample: { p: 0.78, make: () => ({}) }
+    id: 'habits', name: 'Daily habits', icon: '✅', color: PALETTE[0], mode: 'habits',
+    desc: 'Several habits in one place. Just tick what you did today.',
+    fields: [],
+    habits: ['Drink water', 'Read 10 pages', 'Exercise', 'Meditate'],
+    sample: { habitP: [0.85, 0.62, 0.5, 0.7] }
+  },
+  {
+    id: 'todo', name: 'To-do list', icon: '✔️', color: PALETTE[7], mode: 'tasks',
+    desc: 'A simple checklist. Add tasks, tick them off, set a deadline if you want.',
+    fields: TASK_FIELDS,
+    sampleTasks: [
+      { v: { task: 'Book dentist appointment' }, offset: 1 },
+      { v: { task: 'Renew passport' }, offset: 5 },
+      { v: { task: 'Reply to pending emails' }, offset: -1 },
+      { v: { task: 'Plan next week' }, offset: null },
+      { v: { task: 'Buy a birthday gift' }, offset: 9 },
+      { v: { task: 'Pay electricity bill' }, offset: -3, doneAgo: 3 },
+      { v: { task: 'Clean the workspace' }, offset: null, doneAgo: 1 },
+      { v: { task: 'Back up photos' }, offset: 0, doneAgo: 0 }
+    ]
   },
   {
     id: 'study', name: 'Study sessions', icon: '📚', color: PALETTE[1],
@@ -76,39 +99,6 @@ export const TEMPLATES = [
     sample: { p: 0.6, make: r => ({ mood: int(r, 2, 5), energy: int(r, 2, 5), gratitude: pick(r, ['A long walk after lunch.', 'Finished something I had been putting off.', 'Coffee with a friend.', 'Slept properly for once.']) }) }
   },
   {
-    id: 'todo', name: 'To-do list', icon: '✔️', color: PALETTE[7], mode: 'tasks',
-    desc: 'Tasks with due dates and priorities.',
-    fields: [
-      { id: 'task', label: 'Task', type: 'text', required: true },
-      { id: 'priority', label: 'Priority', type: 'select', options: ['Low', 'Medium', 'High'] },
-      { id: 'notes', label: 'Notes', type: 'longtext' }
-    ],
-    sampleTasks: [
-      { v: { task: 'Book dentist appointment', priority: 'Medium' }, offset: 1 },
-      { v: { task: 'Renew passport', priority: 'High' }, offset: 5 },
-      { v: { task: 'Reply to pending emails', priority: 'Low' }, offset: -1 },
-      { v: { task: 'Plan next week', priority: 'Medium' }, offset: 2 },
-      { v: { task: 'Pay electricity bill', priority: 'High' }, offset: -3, doneAgo: 3 },
-      { v: { task: 'Clean the workspace', priority: 'Low' }, offset: -1, doneAgo: 1 },
-      { v: { task: 'Back up photos', priority: 'Low' }, offset: 0, doneAgo: 0 }
-    ]
-  },
-  {
-    id: 'projects', name: 'Projects & milestones', icon: '🚀', color: PALETTE[4], mode: 'tasks',
-    desc: 'Break big goals into dated milestones.',
-    fields: [
-      { id: 'milestone', label: 'Milestone', type: 'text', required: true },
-      { id: 'project', label: 'Project', type: 'text' },
-      { id: 'notes', label: 'Notes', type: 'longtext' }
-    ],
-    sampleTasks: [
-      { v: { milestone: 'Draft outline', project: 'Side project' }, offset: 3 },
-      { v: { milestone: 'First working prototype', project: 'Side project' }, offset: 14 },
-      { v: { milestone: 'Collect feedback', project: 'Side project' }, offset: 28 },
-      { v: { milestone: 'Define scope', project: 'Side project' }, offset: -6, doneAgo: 5 }
-    ]
-  },
-  {
     id: 'spending', name: 'Spending', icon: '💸', color: PALETTE[0],
     desc: 'Track what you spend and where.',
     fields: [
@@ -132,33 +122,43 @@ export const TEMPLATES = [
   }
 ];
 
+export const newHabit = name => ({ id: 'h_' + shortId(), name });
+
 /** A template -> a tracker definition (without id). */
 export function instantiate(tpl) {
-  return {
+  const t = {
     name: tpl.name,
     icon: tpl.icon,
     color: tpl.color,
     mode: tpl.mode || 'log',
-    quick: !!tpl.quick,
     fields: tpl.fields.map(f => ({ ...f, options: f.options ? [...f.options] : undefined })),
     goal: tpl.goal ? { ...tpl.goal } : null
   };
+  if (tpl.habits) t.habits = tpl.habits.map(newHabit);
+  return t;
 }
 
 /** Plausible entries for the last ~10 weeks, so a fresh install looks alive. */
-export function sampleEntries(tpl, now, rnd) {
+export function sampleEntries(tpl, now, rnd, tracker) {
   const out = [];
-  if (tpl.sample) {
-    const days = 70;
+  const days = 70;
+  if (tpl.sample?.habitP && tracker?.habits) {
     for (let i = days; i >= 0; i--) {
-      // Recent days are a bit busier, like someone building momentum.
+      tracker.habits.forEach((h, k) => {
+        // Recent days are a bit busier, like someone building momentum.
+        const p = (tpl.sample.habitP[k] ?? 0.5) * (0.75 + 0.35 * ((days - i) / days));
+        if (rnd() < p) out.push({ date: addDays(now, -i), h: h.id, v: {} });
+      });
+    }
+  } else if (tpl.sample?.make) {
+    for (let i = days; i >= 0; i--) {
       const p = tpl.sample.p * (0.75 + 0.35 * ((days - i) / days));
-      if (i === 0 && !tpl.quick) continue;
+      if (i === 0) continue;
       if (rnd() < p) out.push({ date: addDays(now, -i), v: tpl.sample.make(rnd) });
     }
   }
   for (const t of tpl.sampleTasks || []) {
-    const date = addDays(now, t.offset);
+    const date = t.offset === null ? '' : addDays(now, t.offset);
     out.push(t.doneAgo === undefined
       ? { date, v: t.v, done: false }
       : { date, v: t.v, done: true, doneOn: addDays(now, -t.doneAgo) });

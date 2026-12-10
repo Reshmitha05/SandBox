@@ -4,8 +4,9 @@ import { APP_NAME, TAGLINE } from '../config.js';
 import { onClick } from '../ui/events.js';
 import * as store from '../data/store.js';
 import { toast } from '../ui/toast.js';
+import { openAuth } from './settings.js';
 
-const DEFAULT_PICKS = ['habit', 'study', 'workout', 'todo'];
+const DEFAULT_PICKS = ['habits', 'study', 'workout', 'todo'];
 
 export function renderOnboarding(el) {
   el.innerHTML = `
@@ -38,6 +39,7 @@ export function renderOnboarding(el) {
         <button type="button" class="btn btn-ghost btn-lg" data-action="onb-blank">Start from a blank slate</button>
       </div>
       <p class="muted small center">Everything stays in your browser unless you choose to sync. No account needed.</p>
+      ${store.cloudAvailable ? `<p class="center signin-line">Already have an account on another device? <button type="button" class="link-btn" data-action="onb-signin">Sign in</button></p>` : ''}
     </main>`;
 }
 
@@ -55,6 +57,7 @@ onClick('onb-sample', () => {
   location.hash = '#/';
   toast('Sample data loaded — wipe it any time in Settings.');
 });
+onClick('onb-signin', () => openAuth());
 onClick('onb-blank', () => {
   store.seed([]);
   location.hash = '#/';
