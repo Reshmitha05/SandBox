@@ -4,8 +4,8 @@ A home for my small projects. Each lives in its own folder with its own `package
 
 | Project | What it is | Status |
 |---|---|---|
-| [**Kept**](kept/) | Track anything. Build your own trackers, see streaks, goals and insights — private by default. | **Live demo:** https://reshmitha05.github.io/SandBox/ |
-| [**Logbook**](logbook/) | My original single-user habit & project tracker (Supabase-synced PWA). The prototype Kept grew out of. | Archived prototype |
+| [**Kept**](kept/) | Track anything. Build your own trackers, see streaks, goals and insights — private by default. | Live demo:  https://reshmitha05.github.io/SandBox/ |
+| [**Logbook**](logbook/) | My original single-user habit & project tracker (Supabase-synced PWA). The prototype Kept grew out of. | Website: https://portfolio-dusky-five-24.vercel.app |
 | [`legacy/`](legacy/) | Early Linux / embedded shell + C++ monitoring experiments. | Reference only |
 
 [![CI](https://github.com/Reshmitha05/SandBox/actions/workflows/ci.yml/badge.svg)](https://github.com/Reshmitha05/SandBox/actions/workflows/ci.yml)
