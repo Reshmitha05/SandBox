@@ -166,7 +166,7 @@ export function catSVG(scale = 5) {
 /** The shop sign logo: a pixel paint palette. */
 export function logoSVG() {
   const rows = ['____WWWWWW____', '__WWWWWWWWWW__', '_WWRRWWWYYWWW_', 'WWWRRWWWYYWWWW', 'WWWWWWWWWWWWWW', 'WWBBWWWWWWGGWW', 'WWBBWWWWWWGGWW', '_WWWWWWWWWWWW_', '__WWWWW_WWWW__', '____WWWWWW____'];
-  return sprite(rows, { W: '#e8c9a0', R: '#d4553a', Y: '#f2c230', B: '#3e7cb1', G: '#5a9a5e' }, 3.5, 'Pigment logo').replace('class="sprite"', 'class="sprite logo-art"');
+  return sprite(rows, { W: '#e8c9a0', R: '#d4553a', Y: '#f2c230', B: '#3e7cb1', G: '#5a9a5e' }, 3.5, 'Pigment & Co. logo').replace('class="sprite"', 'class="sprite logo-art"');
 }
 
 /** A little pixel coin, used wherever an amount of money is shown. */
