@@ -52,6 +52,23 @@ export function goalProgress(tracker, entries, now, weekStart = 1) {
   return { value, target, pct: Math.min(1, value / target), met: value >= target, per: g.per, metric, range };
 }
 
+/** Trackers that make sense to score (checklists don't have streaks). */
+export const isStreakTracker = t => t.mode !== 'tasks';
+
+/** Per-habit streaks for a habits tracker. */
+export function habitStats(tracker, entries, now) {
+  return (tracker.habits || []).map(habit => {
+    const map = new Map();
+    for (const e of entries || []) if (e.h === habit.id && e.date) map.set(e.date, 1);
+    return { habit, map, ...streaks(map, now) };
+  });
+}
+
+export function habitsDoneOn(tracker, entries, date) {
+  const done = new Set((entries || []).filter(e => e.date === date).map(e => e.h));
+  return (tracker.habits || []).filter(h => done.has(h.id)).map(h => h.id);
+}
+
 /** Counts per day for the last `days` days, oldest first. */
 export function dailyCounts(tracker, entries, days, now) {
   const map = activityMap(tracker, entries);

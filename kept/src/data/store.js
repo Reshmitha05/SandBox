@@ -5,7 +5,7 @@ import { SUPABASE } from '../config.js';
 import * as cloud from './cloud.js';
 import { uid, shortId, mulberry32 } from '../lib/util.js';
 import { today } from '../lib/dates.js';
-import { TEMPLATES, instantiate, sampleEntries } from '../lib/templates.js';
+import { TEMPLATES, instantiate, sampleEntries, newHabit } from '../lib/templates.js';
 
 const MODE_KEY = 'kept:mode';
 
@@ -184,13 +184,47 @@ export function toggleDone(tid, id) {
   updateEntry(tid, id, e.done ? { done: false, doneOn: undefined } : { done: true, doneOn: today() });
 }
 
-/** One-tap habit check-in; tapping again today undoes it. Returns true if now checked in. */
-export function toggleCheckIn(tid) {
-  const now = today();
-  const existing = state.entries[tid].find(e => e.date === now);
+/* ---------- habits (one tracker, many habits) ---------- */
+
+/** Tick / untick one habit on one day. */
+export function toggleHabit(tid, habitId, date = today()) {
+  const list = state.entries[tid];
+  if (!list) return false;
+  const existing = list.find(e => e.h === habitId && e.date === date);
   if (existing) { deleteEntry(tid, existing.id); return false; }
-  addEntry(tid, { date: now, v: {} });
+  list.push({ id: uid(), date, h: habitId, v: {}, createdAt: Date.now() });
+  change(() => saveEntries(tid));
   return true;
+}
+
+export function addHabit(tid, name) {
+  const t = getTracker(tid);
+  const clean = String(name).trim().slice(0, 60);
+  if (!t || !clean) return;
+  updateTracker(tid, { habits: [...(t.habits || []), newHabit(clean)] });
+}
+
+export function renameHabit(tid, habitId, name) {
+  const t = getTracker(tid);
+  const clean = String(name).trim().slice(0, 60);
+  if (!t || !clean) { emit('change'); return; }
+  updateTracker(tid, { habits: (t.habits || []).map(h => (h.id === habitId ? { ...h, name: clean } : h)) });
+}
+
+export function removeHabit(tid, habitId) {
+  const t = getTracker(tid);
+  if (!t) return;
+  state.entries[tid] = state.entries[tid].filter(e => e.h !== habitId);
+  state.meta.trackers = state.meta.trackers.map(x => (x.id === tid ? { ...x, habits: (x.habits || []).filter(h => h.id !== habitId) } : x));
+  change(async () => { await saveMeta(); await saveEntries(tid); });
+}
+
+/** Remove all ticked-off tasks; returns them so the caller can offer Undo. */
+export function clearCompleted(tid) {
+  const done = state.entries[tid].filter(e => e.done);
+  state.entries[tid] = state.entries[tid].filter(e => !e.done);
+  change(() => saveEntries(tid));
+  return done;
 }
 
 /* ---------- settings ---------- */
@@ -212,7 +246,7 @@ export function seed(templateIds, { sample = false } = {}) {
     const t = { ...instantiate(tpl), id: uid(), ...(sample ? { sample: true } : {}) };
     state.meta.trackers.push(t);
     state.entries[t.id] = sample
-      ? sampleEntries(tpl, now, rnd).map(e => ({ id: uid(), createdAt: Date.now(), ...e }))
+      ? sampleEntries(tpl, now, rnd, t).map(e => ({ id: uid(), createdAt: Date.now(), ...e }))
       : [];
   }
   state.meta.onboarded = true;

@@ -23,7 +23,7 @@ export function buildShareCard({ trackers, entries, now, appName = 'Kept', tagli
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  const rows = trackers.map(t => {
+  const rows = trackers.filter(t => t.mode !== 'tasks').map(t => {
     const map = activityMap(t, entries[t.id]);
     return { t, map, s: streaks(map, now), days: dailyCounts(t, entries[t.id], 7, now) };
   }).sort((a, b) => b.s.current - a.s.current);

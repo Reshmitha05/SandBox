@@ -4,9 +4,8 @@ import * as store from './data/store.js';
 import { esc } from './lib/util.js';
 import { onClick } from './ui/events.js';
 import { setRenderer } from './ui/render.js';
-import { openPalette } from './ui/palette.js';
+import { openPalette, addTo } from './ui/palette.js';
 import { openTemplatePicker } from './ui/builder.js';
-import { openEntryModal } from './ui/entryForm.js';
 import { toast } from './ui/toast.js';
 import { confirmDialog } from './ui/modal.js';
 import { renderOnboarding, logo } from './views/onboarding.js';
@@ -70,9 +69,9 @@ function renderSidebar(r) {
     </nav>
     <div class="side-foot">
       <a class="nav-link ${r.name === 'settings' ? 'active' : ''}" href="#/settings"><span class="ni">⚙️</span> Settings & data</a>
-      <div class="sync-chip" title="${mode === 'cloud' ? 'Synced to your account' : 'Stored only in this browser'}">
-        <i class="${mode === 'cloud' ? 'on' : ''}"></i>${mode === 'cloud' ? `Synced · ${esc(user?.email || '')}` : 'Saved on this device'}
-      </div>
+      <a class="sync-chip" href="#/settings" title="${mode === 'cloud' ? 'Synced to your account' : 'Stored only in this browser'}">
+        <i class="${mode === 'cloud' ? 'on' : ''}"></i>${mode === 'cloud' ? `Synced · ${esc(user?.email || '')}` : (store.cloudAvailable ? 'On this device · Sign in to sync' : 'Saved on this device')}
+      </a>
     </div>`;
 }
 
@@ -169,7 +168,7 @@ document.addEventListener('keydown', e => {
 
   const r = route();
   if (r.name === 'tracker') {
-    if (e.key === 'n') { e.preventDefault(); const t = store.getTracker(r.id); if (t) openEntryModal(t); }
+    if (e.key === 'n') { e.preventDefault(); const t = store.getTracker(r.id); if (t) addTo(t); }
     if (e.key === '/') { e.preventDefault(); document.getElementById('q')?.focus(); }
   }
 });

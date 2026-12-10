@@ -4,15 +4,17 @@ import { esc } from '../lib/util.js';
 import { openModal, confirmDialog } from './modal.js';
 import { toast } from './toast.js';
 import * as store from '../data/store.js';
-import { PALETTE, PALETTE_NAMES, ICONS, TEMPLATES, instantiate } from '../lib/templates.js';
+import { PALETTE, PALETTE_NAMES, ICONS, TEMPLATES, TASK_FIELDS, instantiate, newHabit } from '../lib/templates.js';
 
 const TYPES = [
   ['text', 'Short text'], ['longtext', 'Long text'], ['number', 'Number'],
   ['select', 'Choice'], ['rating', 'Rating (1–5)'], ['date', 'Date'], ['checkbox', 'Yes / no']
 ];
 
+const TYPE_LABEL = { log: 'Log', tasks: 'To-do list', habits: 'Habits' };
+
 const blank = () => ({
-  name: '', icon: '✨', color: PALETTE[0], mode: 'log', quick: false,
+  name: '', icon: '✨', color: PALETTE[0], mode: 'log',
   fields: [{ id: store.newFieldId(), label: 'Notes', type: 'longtext' }],
   goal: null
 });
@@ -58,17 +60,22 @@ export function openBuilder({ tracker = null, template = null } = {}) {
           <label class="swatch" style="--c:${c}"><input type="radio" name="color" value="${c}" aria-label="${PALETTE_NAMES[i]}" ${base.color === c ? 'checked' : ''}><span></span></label>`).join('')}</div>
       </div>
       <div class="field field-full"><span>Type</span>
-        <div class="seg" role="radiogroup" aria-label="Tracker type">
-          <label><input type="radio" name="mode" value="log" ${base.mode === 'log' ? 'checked' : ''}><span><b>Log</b> record things as they happen</span></label>
-          <label><input type="radio" name="mode" value="tasks" ${base.mode === 'tasks' ? 'checked' : ''}><span><b>Tasks</b> things to do by a date</span></label>
-        </div>
+        ${editing
+          ? `<input type="hidden" name="mode" value="${esc(base.mode)}"><p class="muted small bf-type-note">${TYPE_LABEL[base.mode] || TYPE_LABEL.log} <span>(type can't be changed after creating)</span></p>`
+          : `<div class="seg" role="radiogroup" aria-label="Tracker type">
+          <label><input type="radio" name="mode" value="log" ${base.mode === 'log' ? 'checked' : ''}><span><b>Log</b> record things, with streaks &amp; goals</span></label>
+          <label><input type="radio" name="mode" value="tasks" ${base.mode === 'tasks' ? 'checked' : ''}><span><b>To-do list</b> tick off tasks, optional deadline</span></label>
+          <label><input type="radio" name="mode" value="habits" ${base.mode === 'habits' ? 'checked' : ''}><span><b>Habits</b> tick each habit daily</span></label>
+        </div>`}
       </div>
-      <label class="field field-full check-row" id="bf-quick-row">
-        <input type="checkbox" name="quick" ${base.quick ? 'checked' : ''}>
-        <span><b>One-tap check-in</b> — adds a “Done today” button to your Today page (great for habits)</span>
+      <label class="field field-full" id="bf-habits-row" hidden><span>Habits <span class="muted small">(one per line)</span></span>
+        ${editing
+          ? '<span class="muted small">Add, rename and remove habits on the tracker page.</span>'
+          : `<textarea name="habitLines" rows="4" placeholder="Drink water&#10;Read 10 pages&#10;Exercise">${esc((base.habits || []).map(h => h.name).join('\n'))}</textarea>`}
       </label>
     </div>
 
+    <div id="bf-log-only">
     <h3 class="bf-h">Fields</h3>
     <p class="muted small">What do you want to record each time? Add whatever fits — numbers, ratings, choices…</p>
     <div id="bf-rows"></div>
@@ -84,6 +91,7 @@ export function openBuilder({ tracker = null, template = null } = {}) {
       <select name="goalPer" aria-label="Period">
         ${['day', 'week', 'month'].map(p => `<option value="${p}" ${(base.goal?.per || 'week') === p ? 'selected' : ''}>${p}</option>`).join('')}
       </select>
+    </div>
     </div>`;
 
   const dlg = openModal({
@@ -98,18 +106,28 @@ export function openBuilder({ tracker = null, template = null } = {}) {
     onSubmit: fd => {
       sync();
       const name = String(fd.get('name')).trim();
-      const quick = fd.get('quick') === 'on';
-      const clean = fields
-        .filter(f => f.label.trim())
-        .map(f => ({ ...f, label: f.label.trim(), ...(f.type === 'select' ? { options: (f.options || []).filter(Boolean) } : {}) }));
-      if (!clean.length && !quick) { toast('Add at least one field.'); return false; }
       const mode = fd.get('mode');
-      let goal = null;
-      if (fd.get('goalOn') === 'on' && Number(fd.get('goalTarget')) > 0) {
-        goal = { target: Number(fd.get('goalTarget')), per: fd.get('goalPer'), metric: fd.get('goalMetric') || 'count' };
-        if (goal.metric !== 'count' && !clean.some(f => f.id === goal.metric)) goal.metric = 'count';
+      const icon = String(fd.get('icon')).trim() || '✨';
+      const color = fd.get('color');
+      let def;
+      if (mode === 'tasks') {
+        def = { name, icon, color, mode, fields: editing && tracker.fields.length ? tracker.fields : structuredClone(TASK_FIELDS), goal: null };
+      } else if (mode === 'habits') {
+        def = { name, icon, color, mode, fields: [], goal: null };
+        if (editing) def.habits = tracker.habits || [];
+        else def.habits = String(fd.get('habitLines') || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 30).map(n => newHabit(n));
+      } else {
+        const clean = fields
+          .filter(f => f.label.trim())
+          .map(f => ({ ...f, label: f.label.trim(), ...(f.type === 'select' ? { options: (f.options || []).filter(Boolean) } : {}) }));
+        if (!clean.length) { toast('Add at least one field.'); return false; }
+        let goal = null;
+        if (fd.get('goalOn') === 'on' && Number(fd.get('goalTarget')) > 0) {
+          goal = { target: Number(fd.get('goalTarget')), per: fd.get('goalPer'), metric: fd.get('goalMetric') || 'count' };
+          if (goal.metric !== 'count' && !clean.some(f => f.id === goal.metric)) goal.metric = 'count';
+        }
+        def = { name, icon, color, mode: 'log', fields: clean, goal };
       }
-      const def = { name, icon: String(fd.get('icon')).trim() || '✨', color: fd.get('color'), mode, quick: mode === 'log' && quick, fields: clean, goal };
       if (editing) { store.updateTracker(tracker.id, def); toast('Tracker updated.'); }
       else { const t = store.addTracker(def); location.hash = `#/t/${t.id}`; }
     }
@@ -120,7 +138,7 @@ export function openBuilder({ tracker = null, template = null } = {}) {
 
   function draw() {
     rowsEl.innerHTML = fields.map((f, i) => fieldRow(f, i, i === fields.length - 1)).join('') ||
-      '<p class="muted small">No fields — fine for a pure check-in habit.</p>';
+      '<p class="muted small">No fields yet.</p>';
     updateMetric();
   }
 
@@ -148,9 +166,10 @@ export function openBuilder({ tracker = null, template = null } = {}) {
   function toggleGoal() {
     dlg.querySelector('#bf-goal').hidden = !dlg.querySelector('#bf-goal-on').checked;
   }
-  function toggleQuick() {
-    const tasks = dlg.querySelector('input[name=mode]:checked').value === 'tasks';
-    dlg.querySelector('#bf-quick-row').hidden = tasks;
+  function toggleMode() {
+    const mode = dlg.querySelector('input[name=mode]:checked, input[name=mode][type=hidden]').value;
+    dlg.querySelector('#bf-log-only').hidden = mode !== 'log';
+    dlg.querySelector('#bf-habits-row').hidden = mode !== 'habits';
   }
 
   dlg.addEventListener('click', async e => {
@@ -182,13 +201,13 @@ export function openBuilder({ tracker = null, template = null } = {}) {
     if (e.target.matches('.bf-type')) { sync(); draw(); }
     else if (e.target.matches('.bf-label, .bf-unit')) { sync(); updateMetric(); }
     else if (e.target.id === 'bf-goal-on') toggleGoal();
-    else if (e.target.name === 'mode') toggleQuick();
+    else if (e.target.name === 'mode') toggleMode();
   });
 
   // Initial render (metric select needs `fields` ids to exist first).
   draw();
   if (base.goal) metricEl.value = base.goal.metric || 'count';
-  toggleQuick();
+  toggleMode();
 }
 
 /** Picker shown from "New tracker": pick a template or start from scratch. */
