@@ -21,6 +21,11 @@ create table if not exists public.logbook_data (
 -- write rows belonging to the signed-in user.
 alter table public.logbook_data enable row level security;
 
+-- Newer Supabase projects don't give the API roles access to new tables by
+-- default, so grant it explicitly. Only signed-in users get access; RLS below
+-- still limits each user to their own rows.
+grant select, insert, update, delete on public.logbook_data to authenticated;
+
 drop policy if exists "select own rows" on public.logbook_data;
 create policy "select own rows"
   on public.logbook_data for select
