@@ -1,44 +1,25 @@
+# SandBox
 
-# Logbook
+A home for my small projects. Each lives in its own folder with its own `package.json`, README and deploy settings.
 
-Personal habit & project tracker — Dashboard, Courses & BTP, Gym & Body, Brain
-Training, Game Dev, Current Affairs, Singing, Skills Tried, Chores, Weekly
-Review. Synced across devices via Supabase, installable as a PWA.
+| Project | What it is | Status |
+|---|---|---|
+| [**Kept**](kept/) | Track anything. Build your own trackers, see streaks, goals and insights — private by default. | **Live demo:** https://reshmitha05.github.io/SandBox/ |
+| [**Logbook**](logbook/) | My original single-user habit & project tracker (Supabase-synced PWA). The prototype Kept grew out of. | Archived prototype |
+| [`legacy/`](legacy/) | Early Linux / embedded shell + C++ monitoring experiments. | Reference only |
 
-## Local setup
+[![CI](https://github.com/Reshmitha05/SandBox/actions/workflows/ci.yml/badge.svg)](https://github.com/Reshmitha05/SandBox/actions/workflows/ci.yml)
 
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL Editor.
-2. Copy `.env.example` to `.env.local` and fill in your project's URL and anon key
-   (Project Settings → API).
-3. Install and run:
+## Run a project
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+```bash
+cd kept          # or: cd logbook
+npm install
+npm run dev
+```
 
-4. Open the local URL, sign up with an email/password (this becomes your only
-   account), and start logging.
+## Deploying
 
-## Deploy
-
-Push to GitHub, import the repo in Vercel (framework preset: Vite), and set
-`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` as environment variables in the
-Vercel project settings.
-
-## Data model
-
-Everything lives in one Supabase table, `logbook_data(user_id, key, value,
-updated_at)`, where `key` is one of `courses`, `btp-milestones`, `daily-log`,
-`dsa-log`, `gamedev-milestones`, `current-affairs-log`, `singing-log`,
-`skills-log`, `chores`, `weekly-reviews`, and `value` holds that section's full
-JSON payload — the same shape the original localStorage-only prototype used.
-Row Level Security restricts every row to its owning user. Supabase Realtime
-pushes changes to any other open session so two devices stay in sync.
-
-## `legacy/`
-
-Earlier Linux/embedded shell + C++ monitoring experiments that used to live at
-the repo root (`embedded-system-monitor/`, `logs/`, `uptime_reader`), kept
-around for reference.
-
+- **Kept → GitHub Pages** is automated: every push to `main` that touches `kept/` runs the tests, builds, and publishes (see `.github/workflows/pages.yml`).
+  One-time setup: **Settings → Pages → Source: GitHub Actions**.
+- **Kept or Logbook → Vercel / Netlify:** import this repo and set the **Root Directory** to `kept` (or `logbook`). Framework preset: Vite. Each project is a separate deployment from the same repo.
