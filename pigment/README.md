@@ -45,9 +45,8 @@ npm test         # unit tests (mixing, scoring, orders, every colour is reachabl
 npm run build    # static game in dist/ (relative paths, works from any folder)
 ```
 
-### Publish on itch.io
-
-`npm run build`, then zip the **contents** of `dist/` (so `index.html` is at the top of the zip) and upload it as an HTML game with "This file will be played in the browser" ticked.
+### Published on itch.io
+Link : https://crazyycanto.itch.io/pigment-and-co
 
 ## Built with
 
