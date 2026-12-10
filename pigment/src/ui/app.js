@@ -40,7 +40,7 @@ const pigName = id => PIGMENT_BY_ID[id].name;
 function shell() {
   app.innerHTML = `
     <header class="top">
-      <h1 class="logo">${logoSVG()}<span>Pigment</span></h1>
+      <h1 class="logo">${logoSVG()}<span>Pigment &amp; Co.</span></h1>
       <div class="hud" aria-label="Your shop">
         <span class="chip" title="Your coins">${coinSVG(20)} <b id="hud-coins"></b><span class="sr"> coins</span></span>
         <span class="chip loan" title="Shop loan left to pay">${iconSVG('loan', 22)} <b id="hud-debt"></b> <span class="lbl">loan left</span><i class="loanbar"><u id="hud-loanfill"></u></i></span>

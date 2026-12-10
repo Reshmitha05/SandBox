@@ -1,9 +1,9 @@
-# Pigment
+# Pigment & Co.
 
 **A pixel-art paint shop game.** Customers order litres of a colour. You pour real-feeling paints to the marks, discover new recipes in the lab, and work off the loan on your shop.
 
 <p align="center">
-  <img src="docs/02-counter.png" alt="Pigment: mixing a customer's order at the counter" width="720">
+  <img src="docs/02-counter.png" alt="Pigment & Co.: mixing a customer's order at the counter" width="720">
 </p>
 
 **Play it:** *(add your itch.io link here)* · works in any modern browser, on desktop and phone.
@@ -23,7 +23,7 @@
 
 <p align="center">
   <img src="docs/05-book.png" alt="The colour book" width="420">
-  <img src="docs/07-mobile.png" alt="Pigment on a phone" width="190">
+  <img src="docs/07-mobile.png" alt="Pigment & Co. on a phone" width="190">
 </p>
 
 ## Accessibility
@@ -32,7 +32,7 @@ Colour is the whole game, so every swatch also has a name, and known colours sho
 
 ## How the colour mixing works
 
-Averaging RGB gives wrong results (blue plus yellow comes out grey). Pigment mixes with the Kubelka-Munk model through [Spectral.js](https://github.com/rvanwijnen/spectral.js), so paints behave like paints. Closeness is measured in the perceptual OKLab colour space.
+Averaging RGB gives wrong results (blue plus yellow comes out grey). The game mixes with the Kubelka-Munk model through [Spectral.js](https://github.com/rvanwijnen/spectral.js), so paints behave like paints. Closeness is measured in the perceptual OKLab colour space.
 
 Every colour in the book was checked by a script (`npm run gen:colors`) against a real, mixable recipe, so no order is impossible. The tests re-check this for all 250 colours.
 

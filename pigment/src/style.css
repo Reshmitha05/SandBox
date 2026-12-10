@@ -241,7 +241,7 @@ dialog::backdrop { background: #1c0f0acc; }
 
 /* header */
 .top { background-color: var(--wood); background-image: repeating-linear-gradient(0deg, #0000 0 11px, #0000002b 11px 14px); }
-.logo { font-size: 44px; line-height: 1; color: #fff0c8; gap: 12px; text-shadow: 0 4px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink); letter-spacing: 1px; }
+.logo { font-size: 38px; line-height: 1; color: #fff0c8; gap: 12px; text-shadow: 0 4px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink); letter-spacing: 1px; }
 .chip { background: var(--paper); box-shadow: var(--bevel), 0 3px 0 var(--ink); font-size: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; }
 .chip b { font-family: var(--serif); font-size: 24px; font-weight: 400; line-height: 1; } .chip .lbl { font-size: 13px; color: var(--ink-2); }
 .chip.loan { flex-wrap: wrap; } .chip .loanbar { flex-basis: 100%; }

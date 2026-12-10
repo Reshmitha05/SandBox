@@ -1,4 +1,4 @@
-Third-party software and data used by Pigment
+Third-party software and data used by Pigment & Co.
 
 === Spectral.js (https://github.com/rvanwijnen/spectral.js) ===
 MIT License
