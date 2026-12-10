@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [kept, logbook]
+        project: [kept, logbook, pigment]
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -24,6 +24,6 @@ jobs:
           cache-dependency-path: ${{ matrix.project }}/package-lock.json
       - run: npm ci
       - name: Unit tests
-        if: matrix.project == 'kept'
+        if: matrix.project != 'logbook'
         run: npm test
       - run: npm run build
